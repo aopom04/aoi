@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>チームaoi マーケティング分析</title>
+<style>
+:root{--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:14px;--cds-gap-lg:22px;--cds-pad-md:14px;--cds-pad-lg:20px;
+--cds-font-size-caption:12px;--cds-font-size-heading:16px;--cds-font-size-title:20px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#F3F7FC;-webkit-text-size-adjust:100%}
+.ap2{max-width:1180px;margin:0 auto;min-height:100vh}
+.dash-skeleton{color:transparent!important;background:linear-gradient(90deg,#E6EEF7,#F2F6FB,#E6EEF7);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:6px;min-height:1em}
+@keyframes sk{to{background-position:-200% 0}}
+.dash-select{font:inherit;font-size:14px;padding:6px 28px 6px 10px;border:1px solid #BFD3EA;border-radius:10px;background:#fff;color:#14263A}
+.ap2-updated{font-size:11px;color:#4E6177;margin-top:4px}
+</style>
+</head>
+<body>
+<style>
+.ap2{
+  --aoi-serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;
+  --aoi-sans:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;
+  --color-fg:#1B2A3A;--color-fg-muted:#4E6177;--color-panel:#FFFFFF;--color-border-line:#CFDDEC;
+  --color-ok:#2E7D4F;--color-bad:#B8433D;--color-warn:#B9772F;
+  --cds-chart-grid:#E1E9F3;--cds-chart-axis:#B9CBDF;--cds-text-secondary:#4E6177;--cds-chart-muted:#D3DFEC;
+  --cds-surface-popover:#FFFFFF;--cds-border:#CBDAEA;--cds-shadow-popover:0 8px 24px rgba(36,87,143,.16);
+  font-family:var(--aoi-sans);color:var(--color-fg);
+  background:linear-gradient(180deg,#DCE9F7 0,#F3F7FC 300px,#F3F7FC 100%);
+  padding:clamp(18px,4vw,36px) clamp(14px,3.5vw,32px);border-radius:28px;
+  display:flex;flex-direction:column;gap:var(--cds-gap-lg)
+}
+.ap2-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,380px);gap:var(--cds-gap-md);align-items:end}
+.ap2-eyebrow{margin:0;font-size:11px;letter-spacing:.32em;color:#24578F;font-weight:600;text-transform:uppercase}
+.ap2-title{margin:6px 0 0;font-family:var(--aoi-serif);font-weight:600;font-size:clamp(24px,4.2vw,34px);letter-spacing:.06em;color:#14263A}
+.ap2-title::after{content:"";display:block;width:44px;height:3px;margin-top:10px;background:linear-gradient(90deg,#2F6DB3,#8DBBE6);border-radius:2px}
+.ap2-goal{background:#fff;border:1px solid #BFD3EA;border-radius:18px;padding:12px 16px;box-shadow:0 4px 14px rgba(36,87,143,.08)}
+.ap2-goal .t{font-size:11px;font-weight:700;color:#3D5269;letter-spacing:.04em}
+.ap2-goal .v{font-family:var(--aoi-serif);font-size:22px;font-weight:700;color:#14263A;font-variant-numeric:tabular-nums;margin-top:2px}
+.ap2-goal .v small{font-family:var(--aoi-sans);font-size:12px;font-weight:600;color:#3D5269}
+.ap2-gbar{height:10px;border-radius:999px;background:#E1E9F3;overflow:hidden;margin:8px 0 6px}
+.ap2-gfill{height:100%;background:linear-gradient(90deg,#2F6DB3,#5FA0DE);border-radius:999px}
+.ap2-goal .s{font-size:11px;color:#3D5269;font-variant-numeric:tabular-nums}
+.ap2-goal{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+.ap2-grow{min-width:0}
+.ap2-grow+.ap2-grow{border-left:1px solid #DDE6F0;padding-left:16px}
+.ap2-chart svg .ap2-bv{fill:#14263A;font-size:12px;font-weight:700}
+.ap2-chart svg .ap2-goalLab{fill:#B8433D;font-size:11px;font-weight:700}
+.ap2-oo td{white-space:normal;text-align:left;vertical-align:top;line-height:1.6}
+.ap2-oo td:first-child{white-space:nowrap;font-weight:700}
+.ap2-oo a{color:#1F5A9A;font-weight:700}
+.ap2-oo-empty{color:#4E6177}
+.ap2-ooadd summary{cursor:pointer;font-size:12px;font-weight:700;color:#1F5A9A;margin-top:6px}
+.ap2-ooform{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+.ap2-ooform label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#3D5269}
+.ap2-ooform label.w{grid-column:1/-1}
+.ap2-ooform input,.ap2-ooform textarea{font:inherit;font-weight:400;font-size:13px;border:1px solid #9DBEE3;border-radius:10px;padding:8px 10px;background:#fff;color:#14263A}
+.ap2-ooform button{grid-column:1/-1;justify-self:start;font:inherit;font-weight:700;font-size:13px;color:#fff;background:#2F6DB3;border:0;border-radius:999px;padding:9px 22px;cursor:pointer}
+.ap2-oomsg{grid-column:1/-1;margin:0;font-size:12px;font-weight:700}
+.ap2-oomsg.ok{color:#2E7D4F}.ap2-oomsg.ng{color:#B8433D}
+.ap2-gfill.dm{background:linear-gradient(90deg,#2E9C98,#6CC3BF)}
+.ap2-gnote{grid-column:1/3;font-size:10px;color:#4E6177;border-top:1px dashed #DDE6F0;padding-top:6px;margin-top:4px}
+.ap2-head{grid-template-columns:minmax(0,1fr) minmax(300px,480px)}
+
+.ap2-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid #BFD3EA;padding-bottom:0}
+.ap2-tab{appearance:none;border:1px solid #BFD3EA;border-bottom:0;background:#EEF4FB;color:#1F5A9A;font:inherit;font-size:13px;font-weight:700;padding:9px 16px;border-radius:14px 14px 0 0;cursor:pointer;margin-bottom:-2px}
+.ap2-tab.on{background:#fff;color:#14263A;border-color:#2F6DB3;border-bottom:2px solid #fff;box-shadow:inset 0 3px 0 #2F6DB3}
+.ap2-tab:focus-visible{outline:2px solid #2F6DB3;outline-offset:2px}
+.ap2-panelset{display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+
+.ap2-lead{font-size:14px;margin:0;line-height:1.8;background:#fff;border:1px solid #BFD3EA;border-radius:18px;padding:12px 16px;color:#1F3346}
+.ap2 b{font-family:var(--aoi-serif);color:#1F5A9A;font-variant-numeric:tabular-nums}
+.ap2-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:var(--cds-gap-md)}
+.ap2-card,.ap2-panel,.ap2-pc{background:#fff;border:1px solid #CBDAEA;border-radius:20px;box-shadow:0 4px 14px rgba(36,87,143,.08);min-width:0}
+.ap2-card{padding:var(--cds-pad-lg);display:flex;flex-direction:column;gap:var(--cds-gap-xs);position:relative;overflow:hidden}
+.ap2-card::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:linear-gradient(90deg,#2F6DB3,#8DBBE6)}
+.ap2-card h3{margin:0;font-size:12px;font-weight:600;letter-spacing:.04em;color:#3D5269}
+.ap2-big{font-family:var(--aoi-serif);font-weight:600;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;line-height:1.1;color:#14263A}
+.ap2-sub{font-size:var(--cds-font-size-caption);color:#3D5269}
+.ap2-chips{display:flex;flex-wrap:wrap;gap:4px;list-style:none;padding:0;margin:var(--cds-gap-xs) 0 0}
+.ap2-chips li{border:1px solid #8FB3DE;color:#1F5A9A;background:#EEF4FB;border-radius:999px;padding:1px 8px;font-size:11px}
+.ap2-chips li.ok{border-color:#7FB394;color:#2E7D4F;background:#EEF7F1}
+.ap2-split{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-md)}
+.ap2-panel{padding:var(--cds-pad-lg);display:flex;flex-direction:column;gap:var(--cds-gap-sm)}
+.ap2-panel h2{margin:0;font-family:var(--aoi-serif);font-size:17px;font-weight:600;color:#14263A}
+.ap2-hint,.ap2-note2{font-size:11px;margin:0;color:#4E6177}
+.ap2-note2{margin-bottom:var(--cds-gap-sm)}
+.ap2-h{margin:0;font-family:var(--aoi-serif);font-weight:600;font-size:19px;letter-spacing:.05em;color:#14263A}
+.ap2-h::before,.ap2-panel h2::before{content:"✦";color:#2F6DB3;font-size:.75em;margin-right:8px;vertical-align:2px}
+.ap2-subh{font-family:var(--aoi-serif);font-size:15px;font-weight:600;color:#14263A;margin:var(--cds-gap-sm) 0 6px;padding-left:10px;border-left:4px solid #2F6DB3;line-height:1.3}
+.ap2-row2{display:flex;justify-content:space-between;align-items:center;gap:var(--cds-gap-sm);flex-wrap:wrap;margin-bottom:var(--cds-gap-xs)}
+.ap2 .dash-select{background-color:#fff;border-color:#9DBEE3;border-radius:999px;color:#14263A}
+.ap2-chart{position:relative;min-height:220px}
+.ap2-chart svg text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.ap2-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:12px;padding:4px 10px;font-size:var(--cds-font-size-caption);white-space:nowrap;display:none;z-index:2;color:#1B2A3A}
+.ap2-minis{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--cds-gap-lg)}
+.ap2-mh{font-size:var(--cds-font-size-caption);font-weight:600;margin:0 0 4px;color:#1B2A3A}
+.ap2-mini{min-height:150px}
+.ap2-cmpline{font-size:11px;color:#3D5269;margin:0 0 4px;font-variant-numeric:tabular-nums;line-height:1.6}
+.ap2-steps{display:flex;flex-direction:column;gap:2px;min-height:220px}
+.ap2-step{display:flex;align-items:baseline;justify-content:space-between;gap:var(--cds-gap-sm);padding:7px 12px;border-left:4px solid #2F6DB3;background:#EEF4FB;border-radius:12px}
+.ap2-step .lab{font-size:var(--cds-font-size-caption)}
+.ap2-step .val{font-family:var(--aoi-serif);font-size:var(--cds-font-size-heading);font-variant-numeric:tabular-nums;color:#14263A}
+.ap2-arrow{font-size:11px;color:#3D5269;padding-left:14px;font-variant-numeric:tabular-nums}
+.ap2-arrow.low{color:#B8433D}
+.ap2-prof{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--cds-gap-md);min-height:120px}
+.ap2-pc{padding:var(--cds-pad-md) var(--cds-pad-lg);display:flex;flex-direction:column;gap:8px}
+.ap2-pc .nm{font-family:var(--aoi-serif);font-size:16px;font-weight:600}
+.ap2-pc .nm small{color:#4E6177;font-family:var(--aoi-sans);font-size:11px;font-weight:400;margin-left:8px}
+.ap2-pc .row{font-size:var(--cds-font-size-caption);line-height:1.6;display:flex;gap:8px;align-items:flex-start}
+.ap2-pc .tag{flex:none;font-size:11px;line-height:19px;border-radius:999px;padding:0 10px;color:#fff}
+.ap2-pc .tag.s{background:#2E7D4F}.ap2-pc .tag.i{background:#B8433D}
+.ap2-wait{font-size:var(--cds-font-size-caption);border:1px dashed #9DBEE3;background:#F0F6FC;color:#1F5A9A;border-radius:16px;padding:var(--cds-pad-md);margin:0}
+.ap2-vbody{display:flex;flex-direction:column;gap:var(--cds-gap-md)}
+.ap2-tw{overflow-x:auto;background:#fff;border:1px solid #CBDAEA;border-radius:18px;box-shadow:0 4px 14px rgba(36,87,143,.08)}
+.ap2-table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.ap2-table th,.ap2-table td{border-bottom:1px solid #DDE6F0;text-align:right;white-space:nowrap;padding:9px 12px}
+.ap2-table th{background:#DCE8F6;color:#163F6B;font-weight:600}
+.ap2-table td{color:#1B2A3A}
+.ap2-table th:first-child,.ap2-table td:first-child{text-align:left}
+.ap2-table tbody tr:hover td{background:#F2F7FC}
+.ap2-table tr.tot td{font-weight:600;border-top:2px solid #CFDDEC;background:#E9F1FA}
+.ap2-good,.ap2-table td.ap2-good{color:#2E7D4F}
+.ap2-bad,.ap2-table td.ap2-bad{color:#B8433D}
+.ap2-flat{color:#6A7B8F}
+.ap2-arw{font-weight:700;margin:0 1px}
+.ap2-quad{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:120px}
+.ap2-q{border-radius:16px;padding:14px 16px;border:1px solid;min-width:0}
+.ap2-q h4{margin:0 0 2px;font-size:14px;font-weight:700;line-height:1.5}
+.ap2-q p{margin:0 0 10px;font-size:12px;font-weight:600}
+.ap2-q .names{display:flex;flex-wrap:wrap;gap:6px}
+.ap2-q .names span{background:#fff;border:1px solid currentColor;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+.ap2-q .names em{font-size:12px;color:#6A7B8F;font-style:normal}
+.ap2-q.A{background:#EAF5EE;border-color:#8FC3A2;color:#22603C}
+.ap2-q.B{background:#FBF1E4;border-color:#E0B57E;color:#8A5418}
+.ap2-q.C{background:#EAF2FB;border-color:#8FB3DE;color:#1F5A9A}
+.ap2-q.D{background:#FBEBEA;border-color:#DFA19C;color:#A33C36}
+.ap2-qaxis{grid-column:1/3;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:11px;color:#3D5269;font-weight:600}
+.ap2-dcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:14px;min-height:100px}
+.ap2-dc{background:#fff;border:1px solid #CBDAEA;border-left:6px solid;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;box-shadow:0 4px 14px rgba(36,87,143,.08)}
+.ap2-dc.A{border-left-color:#2E7D4F}.ap2-dc.B{border-left-color:#B9772F}.ap2-dc.C{border-left-color:#2F6DB3}.ap2-dc.D{border-left-color:#B8433D}
+.ap2-dc .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ap2-dc .nm{font-family:var(--aoi-serif);font-weight:700;font-size:17px;color:#14263A}
+.ap2-dc .bd{font-size:11px;border-radius:999px;padding:2px 10px;color:#fff;font-weight:700}
+.ap2-dc.A .bd{background:#2E7D4F}.ap2-dc.B .bd{background:#B9772F}.ap2-dc.C .bd{background:#2F6DB3}.ap2-dc.D .bd{background:#B8433D}
+.ap2-dc .sent{font-size:13px;font-weight:600;color:#1B2A3A;line-height:1.6}
+.ap2-dc .basis{font-size:11px;color:#3D5269;font-variant-numeric:tabular-nums;line-height:1.5}
+.ap2-dc .lbl{font-size:11px;font-weight:700;color:#24578F;margin-top:2px}
+.ap2-dc ol{margin:0;padding-left:1.3em;font-size:13px;line-height:1.65;color:#1B2A3A}
+.ap2-dc .warn{font-size:11px;color:#8A5418;background:#FBF1E4;border-radius:8px;padding:4px 8px}
+.ap2-me-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;align-items:start}
+.ap2-me7row{display:grid;grid-template-columns:5.5em 1fr auto;align-items:baseline;gap:8px;padding:8px 0;border-bottom:1px solid #E1EAF4}
+.ap2-me7row:last-child{border-bottom:0}
+.ap2-me7row .l{font-size:12px;font-weight:700;color:#3D5269}
+.ap2-me7row .v{font-family:var(--aoi-serif);font-size:22px;font-weight:700;color:#14263A;font-variant-numeric:tabular-nums}
+.ap2-me7row .p{font-size:11px;color:#4E6177;font-variant-numeric:tabular-nums}
+.ap2-foot{font-size:var(--cds-font-size-caption);color:#4E6177;background:#fff;border:1px solid #CBDAEA;border-radius:18px;padding:12px 18px}
+.ap2-foot summary{cursor:pointer;color:#1F5A9A;font-weight:600}
+.ap2-foot ul{margin:var(--cds-gap-xs) 0 0;padding-left:1.2em;line-height:1.8}
+.ap2-flow{margin:0;font-size:12px;font-weight:700;color:#1F5A9A;background:#EEF4FB;border-radius:12px;padding:8px 12px;line-height:1.7}
+.ap2-gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.ap2-gli{border:1px solid #CBDAEA;border-radius:14px;padding:12px 14px;background:#F7FAFD;display:flex;flex-direction:column;gap:5px;font-size:12px;line-height:1.6;color:#1B2A3A;min-width:0}
+.ap2-gli h3{margin:0;font-size:14px;font-weight:700;color:#14263A}
+.ap2-gli .f{font-size:11px;font-weight:600;color:#3D5269;background:#fff;border:1px solid #DDE6F0;border-radius:8px;padding:2px 8px;align-self:flex-start}
+.ap2-gli p{margin:0}
+.ap2-gli .k{display:inline-block;min-width:4.5em;font-weight:700;color:#24578F}
+@media (max-width:640px){.ap2-head{grid-template-columns:1fr}.ap2-tab{flex:1 1 40%;text-align:center;padding:9px 8px}}
+@media print{.ap2-tabs{display:none}.ap2-panelset>section{break-before:page}.ap2-panelset>section:first-child{break-before:auto}}
+</style>
+
+<div class="ap2">
+  <header class="ap2-head">
+    <div>
+      <p class="ap2-eyebrow">team aoi ✦ marketing analytics</p>
+      <h1 class="ap2-title">チームaoi マーケティング分析</h1>
+      <p class="ap2-updated">データ更新：<span id="upd">—</span></p>
+    </div>
+    <div class="ap2-goal" id="goal">
+      <div class="ap2-grow">
+        <div class="t">今月のDM（APが動かせる数字）</div>
+        <div class="v"><span class="dash-skeleton" data-draw="gDm" data-source="goal" data-field="dm" data-row="0">—</span><small> ／ <span data-draw="gNeedDm" data-source="goal" data-field="needDm" data-row="0">—</span>件</small></div>
+        <div class="ap2-gbar" data-draw="gBar" data-source="goal" data-k="dmPct" role="presentation"></div>
+        <div class="s"><span data-draw="gDmPct" data-source="goal" data-field="dmPct" data-row="0">—</span>%・あと <span data-draw="gDmRemain" data-source="goal" data-field="dmRemain" data-row="0">—</span>件</div>
+      </div>
+      <div class="ap2-grow">
+        <div class="t">今月の集客売上（目標 月2000万円）</div>
+        <div class="v"><span class="dash-skeleton" data-draw="gSales" data-source="goal" data-field="sales" data-row="0">—</span><small> ／ 2,000万円</small></div>
+        <div class="ap2-gbar" data-draw="gBar" data-source="goal" data-k="pct" role="presentation"></div>
+        <div class="s"><span data-draw="gPct" data-source="goal" data-field="pct" data-row="0">—</span>%・契約 <span data-draw="gCon" data-source="goal" data-field="contract" data-row="0">—</span>件・あと <span data-draw="gRemainSales" data-source="goal" data-field="remainSales" data-row="0">—</span>万円（約<span data-draw="gRemain" data-source="goal" data-field="remain" data-row="0">—</span>件）</div>
+      </div>
+      <div class="ap2-gnote">売上：<span data-draw="gFrom" data-source="goal" data-field="salesFrom" data-row="0">—</span>。必要なDMは、<span data-draw="gBase" data-source="goal" data-field="baseLabel" data-row="0">—</span>の実績（契約1件あたりDM <span data-draw="gDmPer" data-source="goal" data-field="dmPerCon" data-row="0">—</span>件）× <span data-draw="gNeed" data-source="goal" data-field="need" data-row="0">—</span>件で計算</div>
+    </div>
+  </header>
+
+  <nav class="ap2-tabs" role="tablist" aria-label="見るものを選ぶ">
+    <button type="button" class="ap2-tab on" role="tab" data-tab="me" aria-selected="true">自分の課題</button>
+    <button type="button" class="ap2-tab" role="tab" data-tab="sales" aria-selected="false" tabindex="-1">売上</button>
+    <button type="button" class="ap2-tab" role="tab" data-tab="team" aria-selected="false" tabindex="-1">チームの課題</button>
+    <button type="button" class="ap2-tab" role="tab" data-tab="media" aria-selected="false" tabindex="-1">動画・媒体</button>
+    <button type="button" class="ap2-tab" role="tab" data-tab="month" aria-selected="false" tabindex="-1">月別・全項目</button>
+  </nav>
+
+  <div class="ap2-panelset">
+    <section id="me" data-panel="me" role="tabpanel" class="ap2-panelset">
+      <div class="ap2-row2">
+        <h2 class="ap2-h"><span data-draw="pName">—</span> さんのいま</h2>
+        <select class="dash-select" data-draw="pSel" aria-label="メンバーを選ぶ" data-source="cmpPerson"></select>
+      </div>
+      <p class="ap2-note2">自分の名前を選ぶと、次に開いたときもその人で表示されます。</p>
+      <div class="ap2-me-top">
+        <div data-draw="meDiag" data-source="diag"></div>
+        <div class="ap2-card" id="me-7">
+          <h3>直近7日の数字（その前の7日と比べて）</h3>
+          <div data-draw="me7" data-source="cmpPerson"></div>
+        </div>
+      </div>
+      <div class="ap2-panel">
+        <h2>日ごとの推移・直近30日</h2>
+        <p class="ap2-hint">白抜きの点は、その日に報告がない日です</p>
+        <div class="ap2-minis">
+          <div><h3 class="ap2-mh">動画投稿（本）</h3><div class="ap2-cmpline" data-draw="mixCmpP" data-source="cmpPerson" data-metric="posts"></div><div class="ap2-chart ap2-mini dash-skeleton" data-draw="mixP" data-source="dailyPerson" data-metric="posts" data-label="動画投稿" data-unit="本" data-color="0"></div></div>
+          <div><h3 class="ap2-mh">DM獲得（件）</h3><div class="ap2-cmpline" data-draw="mixCmpP" data-source="cmpPerson" data-metric="dm"></div><div class="ap2-chart ap2-mini dash-skeleton" data-draw="mixP" data-source="dailyPerson" data-metric="dm" data-label="DM獲得" data-unit="件" data-color="1"></div></div>
+          <div><h3 class="ap2-mh">ブリッジ（件）</h3><div class="ap2-cmpline" data-draw="mixCmpP" data-source="cmpPerson" data-metric="bridge"></div><div class="ap2-chart ap2-mini dash-skeleton" data-draw="mixP" data-source="dailyPerson" data-metric="bridge" data-label="ブリッジ" data-unit="件" data-color="2"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sales" data-panel="sales" role="tabpanel" class="ap2-panelset" hidden>
+      <div class="ap2-panel">
+        <h2>月ごとの集客売上（万円）</h2>
+        <p class="ap2-hint">TKM リアルタイム分析の数字です。点線が目標の2000万円、薄い棒は月の途中の数字です</p>
+        <div class="ap2-chart dash-skeleton" data-draw="salesChart" data-source="salesM" style="min-height:260px"></div>
+      </div>
+      <div class="ap2-tw">
+        <table class="ap2-table" data-source="salesM" data-row-key="month">
+          <thead><tr>
+            <th>月</th><th data-field="status">状態</th><th>集客売上（万円）</th><th>目標の達成率</th><th data-field="dm">DM</th><th data-field="bridge">ブリッジ</th><th data-field="apo">アポ</th><th data-field="clo">クロージング</th><th data-field="contract">契約</th><th data-field="unit">契約単価（万円）</th>
+          </tr></thead>
+          <tbody data-draw="salesTbl"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="team" data-panel="team" role="tabpanel" class="ap2-panelset" hidden>
+      <p class="ap2-lead">
+        <b class="dash-skeleton" data-draw="lDay" data-source="latest" data-field="day" data-row="0">—</b> は
+        <b data-draw="lRep" data-source="latest" data-field="reporters" data-row="0">—</b>／<b data-draw="lAct" data-source="latest" data-field="active" data-row="0">—</b>人が報告し、DM獲得は
+        <b data-draw="lDm" data-source="latest" data-field="dm" data-row="0">—</b>件。直近7日は
+        <b data-draw="lDm7" data-source="latest" data-field="dm7" data-row="0">—</b>件で、その前の7日（<b data-draw="lDm7p" data-source="latest" data-field="dm7prev" data-row="0">—</b>件）より<span data-draw="lDir">—</span>。
+      </p>
+      <div class="ap2-kpis" id="kpis">
+        <div class="ap2-card" id="kpi-day">
+          <h3>DM獲得・直近の報告日</h3>
+          <div class="ap2-big dash-skeleton" data-draw="kDayDm" data-source="cmp"></div>
+          <div class="ap2-sub" data-draw="kDayCmp" data-source="cmp"></div>
+        </div>
+        <div class="ap2-card" id="kpi-dm7">
+          <h3>DM獲得・直近7日</h3>
+          <div class="ap2-big dash-skeleton" data-draw="kDm7" data-source="latest" data-field="dm7" data-row="0">—</div>
+          <div class="ap2-sub">前の7日比 <span data-draw="kDm7d" data-source="latest" data-field="dm7diff" data-row="0">—</span> <span data-draw="kDm7a"></span></div>
+        </div>
+        <div class="ap2-card" id="kpi-contract">
+          <h3>アポ・今月</h3>
+          <div class="ap2-big dash-skeleton" data-draw="kApo" data-source="latest" data-field="monthApo" data-row="0">—</div>
+          <div class="ap2-sub">契約 <span data-draw="kCon" data-source="latest" data-field="monthContract" data-row="0">—</span>件</div>
+        </div>
+        <div class="ap2-card" id="kpi-report">
+          <h3>報告・直近の報告日</h3>
+          <div class="ap2-big"><span class="dash-skeleton" data-draw="kRep" data-source="latest" data-field="reporters" data-row="0">—</span><span class="ap2-sub"> ／ <span data-draw="kAct" data-source="latest" data-field="active" data-row="0">—</span>人</span></div>
+          <ul class="ap2-chips" data-draw="missing" data-source="latest" data-field="missingNames" data-row="0"></ul>
+        </div>
+      </div>
+      <div class="ap2-panel" id="diagnosis">
+        <h2>課題タイプ診断（直近30日：<span data-draw="diagRange">—</span>）</h2>
+        <p class="ap2-hint">「1本あたりどれだけ見られているか」と「見られた分がどれだけDMになるか」を、チームの中央値と比べて4つに分けています</p>
+        <div class="ap2-quad dash-skeleton" data-draw="diagQuad" data-source="diag"></div>
+        <details>
+          <summary class="ap2-sub" style="cursor:pointer;font-weight:700;color:#1F5A9A">一人ずつの「次にやること3つ」を開く</summary>
+          <div class="ap2-dcards dash-skeleton" data-draw="diag" data-source="diag"></div>
+        </details>
+      </div>
+      <div class="ap2-panel" id="daily">
+        <h2>日ごとの推移・直近30日（チーム合計）</h2>
+        <p class="ap2-hint">点に触れるとその日の数字が出ます</p>
+        <div class="ap2-minis">
+          <div><h3 class="ap2-mh">動画投稿（本）</h3><div class="ap2-cmpline" data-draw="mixCmp" data-source="cmp" data-metric="posts"></div><div class="ap2-chart ap2-mini dash-skeleton" data-draw="mix" data-source="daily2" data-metric="posts" data-label="動画投稿" data-unit="本" data-color="0"></div></div>
+          <div><h3 class="ap2-mh">DM獲得（件）</h3><div class="ap2-cmpline" data-draw="mixCmp" data-source="cmp" data-metric="dm"></div><div class="ap2-chart ap2-mini dash-skeleton" data-draw="mix" data-source="daily2" data-metric="dm" data-label="DM獲得" data-unit="件" data-color="1"></div></div>
+          <div><h3 class="ap2-mh">ブリッジ（件）</h3><div class="ap2-cmpline" data-draw="mixCmp" data-source="cmp" data-metric="bridge"></div><div class="ap2-chart ap2-mini dash-skeleton" data-draw="mix" data-source="daily2" data-metric="bridge" data-label="ブリッジ" data-unit="件" data-color="2"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="media" data-panel="media" role="tabpanel" class="ap2-panelset" hidden>
+      <div class="ap2-panel" id="glossary">
+        <h2>％の見方（何がわかる数字か）</h2>
+        <p class="ap2-flow">見る順番：① スキップ率（冒頭で止まったか）→ ② 平均視聴率（中身を見続けたか）→ ③ プロフ遷移率（この人を知りたくなったか）→ ④ DM</p>
+        <div class="ap2-gl">
+          <div class="ap2-gli" id="gl-skip">
+            <h3>スキップ率（Instagram）</h3>
+            <span class="f">最初の3秒で離れた人 ÷ 見た人（インスタが出す数字）</span>
+            <p><span class="k">わかること</span>冒頭のつかみが刺さっているか</p>
+            <p><span class="k">目安</span>低いほど良い。50%以下で合格</p>
+            <p><span class="k">高いとき</span>冒頭2秒にテロップで「結論か悩み」を出す</p>
+          </div>
+          <div class="ap2-gli" id="gl-avg">
+            <h3>平均視聴率</h3>
+            <span class="f">平均視聴時間 ÷ 動画の長さ</span>
+            <p><span class="k">わかること</span>見た人が動画の何%まで見続けたか（中身・テンポ）</p>
+            <p><span class="k">目安</span>30秒以下の動画は60%、31秒以上は50%で合格</p>
+            <p><span class="k">低いとき</span>動画を短くする・中盤のテンポを上げる</p>
+          </div>
+          <div class="ap2-gli" id="gl-full">
+            <h3>フル視聴率（TikTok）</h3>
+            <span class="f">最後まで見た人 ÷ 見た人（TikTokが出す数字）</span>
+            <p><span class="k">わかること</span>最後まで見られているか</p>
+            <p><span class="k">目安</span>高いほど良い（合格ラインはまだなし）</p>
+            <p><span class="k">低いとき</span>平均視聴率と同じ直し方</p>
+          </div>
+          <div class="ap2-gli" id="gl-prof">
+            <h3>プロフ遷移率（Instagram）</h3>
+            <span class="f">プロフィールへのアクセス ÷ 閲覧数</span>
+            <p><span class="k">わかること</span>見た人が「この人をもっと知りたい」と思ったか。DMの入口</p>
+            <p><span class="k">目安</span>2%未満は低め</p>
+            <p><span class="k">低いとき</span>動画の最後に「続きはプロフで」など、プロフに来る理由を一言入れる</p>
+          </div>
+          <div class="ap2-gli" id="gl-follow">
+            <h3>フォロー率</h3>
+            <span class="f">フォロー数 ÷ 再生数</span>
+            <p><span class="k">わかること</span>「また見たい」と思わせたか（ファンになったか）</p>
+            <p><span class="k">目安</span>高いほど良い（合格ラインはまだなし）</p>
+          </div>
+          <div class="ap2-gli" id="gl-dm">
+            <h3>再生1万あたりDM（課題タイプ診断）</h3>
+            <span class="f">DM獲得 ÷ 再生 × 10,000</span>
+            <p><span class="k">わかること</span>見られた分がDMにつながっているか</p>
+            <p><span class="k">目安</span>チームの中央値より上なら「DMにつながる」側</p>
+            <p><span class="k">低いとき</span>プロフィール1行目と固定投稿、DMのキーワードを見直す</p>
+          </div>
+        </div>
+      </div>
+      <div class="ap2-panel" id="videos">
+        <div class="ap2-row2">
+          <h2>前日に投稿した動画（<span data-draw="vDay">—</span>）</h2>
+          <select class="dash-select" data-ctl="vSort" aria-label="並び順"><option value="views">再生数の多い順</option><option value="avgRate">平均視聴率の高い順</option><option value="profRate">プロフ遷移率の高い順</option></select>
+        </div>
+        <p class="ap2-hint">合格ライン：平均視聴率（平均視聴時間÷動画の長さ）は30秒以下の動画で60%、31秒以上で50%。Instagramのスキップ率は50%以下</p>
+        <p class="ap2-wait" data-ctl="vEmpty" hidden>日報フォームに動画のインサイト（Instagram 6項目・TikTok 5項目）が入ると、ここに前日の動画のランキングが出ます。</p>
+        <div class="ap2-vbody" data-ctl="vBody">
+          <div class="ap2-kpis dash-skeleton" data-draw="vSum" data-source="videoSum"></div>
+          <div class="ap2-tw">
+            <table class="ap2-table" data-source="videos" data-row-key="key">
+              <thead><tr>
+                <th>順位</th><th data-field="name">名前</th><th data-field="platform">媒体</th><th data-field="views">再生</th><th data-field="len">長さ(秒)</th><th data-field="avgRate">平均視聴率</th><th data-field="pass">判定</th><th>スキップ率／フル視聴</th><th data-field="profRate">プロフ遷移率</th><th data-field="followRate">フォロー率</th><th>前回の動画比</th>
+              </tr></thead>
+              <tbody data-draw="videos"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="ap2-panel" id="platforms">
+        <h2>TikTok・Instagram 比較（直近7日：<span data-draw="p7Range">—</span>）</h2>
+        <div class="ap2-kpis dash-skeleton" data-draw="p7Cards" data-source="plat7"></div>
+        <div class="ap2-tw">
+          <table class="ap2-table" data-source="plat7" data-row-key="key">
+            <thead><tr>
+              <th data-field="name">名前</th><th data-field="ttPosts">TikTok 投稿</th><th data-field="ttProf">TikTok プロフ表示</th><th data-field="ttDm">TikTok DM</th><th data-field="igPosts">インスタ 投稿</th><th data-field="igProf">インスタ プロフ表示</th><th data-field="igDm">インスタ DM</th><th data-field="dm">DM合計</th><th>前の7日比</th>
+            </tr></thead>
+            <tbody data-draw="plat7"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="month" data-panel="month" role="tabpanel" class="ap2-panelset" hidden>
+      <div class="ap2-row2">
+        <h2 class="ap2-h">月ごとの数字</h2>
+        <select class="dash-select" data-draw="month" aria-label="月を選ぶ" data-source="members"></select>
+      </div>
+      <div class="ap2-split" id="month-view">
+        <div class="ap2-panel" id="ranking">
+          <h2>メンバー別 DM獲得（<span data-draw="mLabel1">—</span>）</h2>
+          <p class="ap2-hint">棒の右はDM獲得数。触れると日程確定・アポ・契約も見られます</p>
+          <div class="ap2-chart dash-skeleton" data-draw="rank" data-source="members"></div>
+        </div>
+        <div class="ap2-panel" id="funnel">
+          <h2>ファネル（<span data-draw="mLabel2">—</span>）</h2>
+          <p class="ap2-hint">矢印は前の段からの通過率。50%未満は赤</p>
+          <div class="ap2-steps dash-skeleton" data-draw="funnel" data-source="funnel"></div>
+        </div>
+      </div>
+      <div class="ap2-panel" id="profiles">
+        <h2>一人ずつの強みと課題（<span data-draw="mLabel3">—</span>）</h2>
+        <p class="ap2-hint">その月のチーム中央値と比べて、一番上回る指標が強み、一番下回る指標が課題です</p>
+        <div class="ap2-prof dash-skeleton" data-draw="profiles" data-source="profiles"></div>
+      </div>
+      <div class="ap2-tw" id="members">
+        <table class="ap2-table" data-source="members" data-row-key="key">
+          <thead><tr>
+            <th data-field="name">名前</th><th data-field="days">入力日数</th><th data-field="posts">動画投稿</th><th data-field="reach">リーチ</th><th data-field="prof">プロフ表示</th><th data-field="dm">DM獲得</th><th data-field="sched">日程確定</th><th data-field="bridge">ブリッジ</th><th data-field="rapo">ラポ</th><th data-field="apo">アポ</th><th data-field="contract">契約</th><th data-field="schedRate">DM→日程</th>
+          </tr></thead>
+          <tbody data-draw="members"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <details class="ap2-foot" id="notes">
+    <summary>数字の決め方と注意</summary>
+    <ul>
+      <li>元データはフォーム回答（TKM APデータ分析の「回答」シート）。深夜0〜5時の送信は前日の報告として数えます。</li>
+      <li>同じ日に2回送った人は、両方を足しています。DM獲得・動画投稿・プロフ表示はTikTokとInstagramの合計です。</li>
+      <li>目標の契約件数は、月2000万円 ÷ 契約1件70万円（切り上げ）。必要なDMは、売上シートの直近3か月（確定分）の「DM ÷ 契約」× 目標の契約件数（切り上げ）。今月のDMは日報の合計です。</li>
+      <li>売上・契約は「TKM リアルタイム分析」の数字です。日報の契約数とは数え方が違うことがあり、売上シートのほうを正としています。毎朝自動で更新します（いまの数字の時点は、目標カードの下の「売上：」に出ています）。</li>
+      <li>DM→日程は、日程確定数 ÷ DM獲得数。月をまたぐ案件があるので100%を超えることがあります。</li>
+      <li>動画の数字は、フォームの質問名に「Instagram」「TikTok」が入っている欄を読みます。質問名の頭に【Instagram】【TikTok】を付けてください。</li>
+      <li>平均視聴率 ＝ 平均視聴時間 ÷ 動画の長さ。プロフ遷移率 ＝ プロフィールへのアクセス ÷ 閲覧数（Instagramのみ）。フォロー率 ＝ フォロー数 ÷ 再生数。</li>
+      <li>矢印は ↑（緑）が良くなった、↓（赤）が悪くなった。スキップ率は下がると緑です。</li>
+    </ul>
+  </details>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="runtime.js"></script>
+<script src="calcs.js"></script>
+<script src="app.js"></script>
+<script src="tabs.js"></script>
+<script>
+fetch('data/updated.txt?v='+Date.now()).then(r=>r.ok?r.text():'').then(t=>{document.getElementById('upd').textContent=t.trim()||'—'}).catch(()=>{});
+dashStart({kaitou:'data/kaitou.csv',sales:'data/sales.csv'});
+</script>
+</body>
+</html>
