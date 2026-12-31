@@ -41,23 +41,36 @@ dash.loader('kaitou', {
 
 dash.calc('rows', {
   title: '日報（整形済み）',
-  description: 'フォーム回答を1日報1行に整えたもの。0〜5時の送信は前日扱い',
+  description: 'フォーム回答を1日報1行に整えたもの。0〜5時の送信は前日扱い。月は締め日の翌日から次の月に切り替わる（締め日の指定がない月は月末締め）',
   inputs: ['kaitou'],
-  fn: (kaitou) => kaitou.map((r) => {
+  fn: (kaitou) => {
+    // 締め日の指定（月: その月の最終日）。書いていない月は月末締め
+    const CLOSE = {'2026-12': '2026-12-29'};
+    const iso = (y, m, d) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
+    const closeOf = (y, m) => CLOSE[iso(y, m, 1).slice(0, 7)] || iso(y, m + 1, 0);
+    const periodOf = (day) => {
+      const y = Number(day.slice(0, 4)), m = Number(day.slice(5, 7)) - 1;
+      let k = m - 1;
+      while (day > closeOf(y, k)) k++;
+      const p = closeOf(y, k - 1);
+      return {month: iso(y, k, 1).slice(0, 7), mStart: iso(Number(p.slice(0, 4)), Number(p.slice(5, 7)) - 1, Number(p.slice(8, 10)) + 1), mEnd: closeOf(y, k)};
+    };
+    return kaitou.map((r) => {
     const [d, t] = String(r['タイムスタンプ'] || '').split(' ');
     const [y, m, dd] = (d || '').split('/').map(Number);
     const h = Number(String(t || '12').split(':')[0]);
     const day = new Date(Date.UTC(y, m - 1, dd - (h < 5 ? 1 : 0))).toISOString().slice(0, 10);
     const n = (k) => Number(r[k]) || 0;
     return {
-      day, month: day.slice(0, 7), name: r['名前'],
+      day, ...periodOf(day), name: r['名前'],
       posts: n('動画投稿数(TikTok)') + n('動画投稿数(Instagram)'),
       reach: n('リーチ数'),
       prof: n('プロフ表示回数(TikTok)') + n('プロフ表示回数(Instagram)'),
       dm: n('動画からのDM獲得数（TikTok）') + n('動画からのDM獲得数（Instagram）'),
       sched: n('日程確定数'), bridge: n('ブリッジ数'), rapo: n('ラポ数'), apo: n('本アポ数'), contract: n('契約数')
     };
-  }).filter((r) => r.name && r.day)
+    }).filter((r) => r.name && r.day);
+  }
 });
 
 dash.calc('latest', {
@@ -74,9 +87,10 @@ dash.calc('latest', {
     const sum = (list, k) => list.reduce((a, r) => a + r[k], 0);
     const dm7 = sum(rows.filter((r) => r.day > shift(last, -7) && r.day <= last), 'dm');
     const dm7prev = sum(rows.filter((r) => r.day > shift(last, -14) && r.day <= shift(last, -7)), 'dm');
-    const mon = rows.filter((r) => r.month === last.slice(0, 7));
+    const cur = rows.find((r) => r.day === last) || {};
+    const mon = rows.filter((r) => r.month === cur.month);
     return [{
-      day: last, reporters: rep.size, active: active.length,
+      day: last, month: cur.month, mStart: cur.mStart, reporters: rep.size, active: active.length,
       missingNames: active.filter((n) => !rep.has(n)).join('、'),
       dm: sum(today, 'dm'), dm7, dm7prev, dm7diff: dm7 - dm7prev,
       monthContract: sum(mon, 'contract'), monthApo: sum(mon, 'apo')
@@ -142,14 +156,13 @@ dash.calc('profiles', {
     const by = new Map();
     for (const r of rows) {
       const key = r.month + '_' + r.name;
-      const g = by.get(key) || {key, month: r.month, name: r.name, dayset: new Set(), posts: 0, dm: 0, sched: 0, apo: 0, contract: 0};
+      const g = by.get(key) || {key, month: r.month, name: r.name, mStart: r.mStart, mEnd: r.mEnd, dayset: new Set(), posts: 0, dm: 0, sched: 0, apo: 0, contract: 0};
       g.posts += r.posts; g.dm += r.dm; g.sched += r.sched; g.apo += r.apo; g.contract += r.contract;
       g.dayset.add(r.day); by.set(key, g);
     }
     const groups = [...by.values()].map((g) => {
-      const [y, mo] = g.month.split('-').map(Number);
-      const span = g.month === last.slice(0, 7) ? Number(last.slice(8, 10)) : new Date(Date.UTC(y, mo, 0)).getUTCDate();
-      const vs = (videos || []).filter((v) => v.name === g.name && v.day.slice(0, 7) === g.month);
+      const span = Math.round((Date.parse(last < g.mEnd ? last : g.mEnd) - Date.parse(g.mStart)) / 86400000) + 1;
+      const vs = (videos || []).filter((v) => v.name === g.name && v.day >= g.mStart && v.day <= g.mEnd);
       const avg = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
       const ar = vs.map((v) => v.avgRate).filter((v) => v != null), sk = vs.map((v) => v.skip).filter((v) => v != null), pr = vs.map((v) => v.profRate).filter((v) => v != null);
       return Object.assign(g, {days: g.dayset.size, span, vr: avg(ar), vn: ar.length, sk: avg(sk), sn: sk.length, pr: avg(pr), pn: pr.length});
@@ -448,7 +461,9 @@ dash.calc('goal', {
   fn: (latest, rows, salesM) => {
     const L = latest[0] || {};
     const GOAL = 2000, PRICE = 70, need = Math.ceil(GOAL / PRICE);
-    const month = (L.day || '').slice(0, 7);
+    const month = L.month || '';
+    const md = (s) => Number(s.slice(5, 7)) + '/' + Number(s.slice(8, 10));
+    const period = month ? Number(month.slice(5, 7)) + '月分（' + md(L.mStart) + '〜）・' : '';
     const sum = (list, k) => list.reduce((a, r) => a + r[k], 0);
     const cur = (salesM || []).find((r) => r.month === month);
     const sales = cur ? cur.sales : (L.monthContract || 0) * PRICE;
@@ -461,7 +476,7 @@ dash.calc('goal', {
     const needDm = bCon ? Math.ceil(need * bDm / bCon) : null;
     const ml = (m) => Number(m.slice(5, 7)) + '月';
     return [{month, need, contract: con, sales, remainSales, remain: Math.ceil(remainSales / PRICE), pct: Math.round(sales / GOAL * 1000) / 10,
-      salesFrom: cur ? '売上シート（' + cur.status + '）' : '日報の契約数×70万円',
+      salesFrom: period + (cur ? '売上シート（' + cur.status + '）' : '日報の契約数×70万円'),
       dm, needDm, dmRemain: needDm == null ? null : Math.max(0, needDm - dm), dmPct: needDm ? Math.round(dm / needDm * 1000) / 10 : null,
       baseLabel: base.length ? ml(base[0].month) + '〜' + ml(base[base.length - 1].month) : null, dmPerCon}];
   }
