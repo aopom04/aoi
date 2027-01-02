@@ -439,10 +439,10 @@ body{margin:0;background:#F3F7FC;-webkit-text-size-adjust:100%}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
-<script src="runtime.js"></script>
-<script src="calcs.js"></script>
-<script src="app.js"></script>
-<script src="tabs.js"></script>
+<script src="runtime.js?v=8992ed18"></script>
+<script src="calcs.js?v=8992ed18"></script>
+<script src="app.js?v=8992ed18"></script>
+<script src="tabs.js?v=8992ed18"></script>
 <script>
 fetch('data/updated.txt?v='+Date.now()).then(r=>r.ok?r.text():'').then(t=>{document.getElementById('upd').textContent=t.trim()||'—'}).catch(()=>{});
 dashStart({kaitou:'data/kaitou.csv',sales:'data/sales.csv'});
