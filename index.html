@@ -121,6 +121,14 @@ body{margin:0;background:#F3F7FC;-webkit-text-size-adjust:100%}
 .ap2-table td{color:#1B2A3A}
 .ap2-table th:first-child,.ap2-table td:first-child{text-align:left}
 .ap2-table tbody tr:hover td{background:#F2F7FC}
+.ap2-week th,.ap2-week td{padding:7px 4px}
+.ap2-week th:first-child,.ap2-week td:first-child{padding-left:12px}
+.ap2-week th:last-child,.ap2-week td:last-child{padding-right:12px}
+.ap2-week thead small{display:block;font-size:10px;font-weight:400}
+.ap2-week tr.nm th{background:#F2F7FC;color:#14263A}
+.ap2-week td.z{color:#64768A}
+.ap2-week td.sum{font-weight:600}
+.ap2-week tbody.team th,.ap2-week tbody.team td{background:#E9F1FA}
 .ap2-table tr.tot td{font-weight:600;border-top:2px solid #CFDDEC;background:#E9F1FA}
 .ap2-good,.ap2-table td.ap2-good{color:#2E7D4F}
 .ap2-bad,.ap2-table td.ap2-bad{color:#B8433D}
@@ -402,6 +410,14 @@ body{margin:0;background:#F3F7FC;-webkit-text-size-adjust:100%}
           </tr></thead>
           <tbody data-draw="members"></tbody>
         </table>
+      </div>
+      <div class="ap2-row2" id="week-posts">
+        <h2 class="ap2-h">週ごとの動画投稿数</h2>
+        <select class="dash-select" data-draw="week" aria-label="週を選ぶ" data-source="weekPosts"></select>
+      </div>
+      <p class="ap2-note2">月曜はじまり。「—」は報告がない日、「0」は0本と報告した日です。日報を送った日（深夜0〜5時は前日）で数えます。</p>
+      <div class="ap2-tw">
+        <table class="ap2-table ap2-week" data-draw="weekTbl" data-source="weekPosts"></table>
       </div>
     </section>
   </div>

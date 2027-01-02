@@ -494,4 +494,50 @@
       }
     }
   });
+
+  // 週ごとの投稿数（月曜はじまり）
+  const curWeek = () => {
+    const s = dash.data('weekPosts');
+    const weeks = s.status === 'ok' ? [...new Set(s.data.map((r) => r.week))].sort().reverse() : [];
+    if (!weeks.includes(window.APW2)) window.APW2 = weeks[0] || null;
+    return {week: window.APW2, weeks};
+  };
+  const md = (d) => Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10));
+  dash.draw('week', (sel) => {
+    const s = dash.data('weekPosts'); if (s.status !== 'ok') return;
+    const {week, weeks} = curWeek();
+    const end = new Map(s.data.map((r) => [r.week, r.days[6]]));
+    sel.replaceChildren(...weeks.map((w, i) => new Option(`${w.slice(0, 4)}年 ${md(w)}〜${md(end.get(w))}` + (i === 0 ? '（最新）' : ''), w)));
+    if (week) sel.value = week;
+    sel.onchange = () => { window.APW2 = sel.value; dash.draw('weekTbl'); };
+  });
+  dash.draw('weekTbl', (tbl) => {
+    const s = dash.data('weekPosts');
+    tbl.replaceChildren();
+    if (s.status === 'error') { tbl.insertRow().insertCell().textContent = '週ごとの投稿数を読み込めませんでした'; return; }
+    if (s.status !== 'ok') return;
+    const {week} = curWeek();
+    const list = s.data.filter((r) => r.week === week).sort((a, b) => (b.ttSum + b.igSum) - (a.ttSum + a.igSum) || (a.name < b.name ? -1 : 1));
+    if (!list.length) return;
+    const hr = tbl.createTHead().insertRow();
+    const th = (text, sub) => { const c = document.createElement('th'); c.scope = 'col'; c.textContent = text; if (sub) { const m = document.createElement('small'); m.textContent = sub; c.append(m); } hr.append(c); };
+    th('媒体');
+    list[0].days.forEach((d, i) => th('月火水木金土日'[i], md(d)));
+    th('計');
+    const block = (name, tt, ig, ttSum, igSum, cls) => {
+      const tb = tbl.createTBody(); if (cls) tb.className = cls;
+      const nr = tb.insertRow(); nr.className = 'nm';
+      const nc = document.createElement('th'); nc.colSpan = 9; nc.scope = 'rowgroup'; nc.textContent = name; nr.append(nc);
+      for (const [label, vals, sum] of [['TikTok', tt, ttSum], ['Instagram', ig, igSum]]) {
+        const tr = tb.insertRow(); tr.insertCell().textContent = label;
+        for (const v of vals) { const td = tr.insertCell(); td.textContent = v === null ? '—' : v === '' ? '' : fmt(v); if (!v) td.className = 'z'; }
+        const t = tr.insertCell(); t.className = 'sum'; t.textContent = fmt(sum);
+      }
+    };
+    const tot = (f) => list[0].days.map((d, i) => { const v = list.map((r) => r[f][i]); return v.every((x) => x === '') ? '' : v.reduce((a, x) => a + (Number(x) || 0), 0); });
+    const add = (l) => l.reduce((a, v) => a + (Number(v) || 0), 0);
+    for (const r of list) block(r.name, r.tt, r.ig, r.ttSum, r.igSum);
+    const a = tot('tt'), b = tot('ig');
+    block('チーム合計', a, b, add(a), add(b), 'team');
+  });
 })();

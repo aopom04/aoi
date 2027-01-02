@@ -342,6 +342,35 @@ dash.calc('platCmp', {
   }
 });
 
+dash.calc('weekPosts', {
+  title: '週ごと・メンバー別の動画投稿',
+  description: '月曜はじまりの週ごとに、曜日別の動画投稿数をTikTokとInstagramに分けたもの。報告がない日は null、最新の報告日より先の日は空文字。その週か前の週に報告がある人を出す',
+  inputs: ['rows'],
+  fn: (rows) => {
+    const shift = (s, k) => { const x = new Date(s + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + k); return x.toISOString().slice(0, 10); };
+    const monday = (s) => shift(s, -((new Date(s + 'T00:00:00Z').getUTCDay() + 6) % 7));
+    const last = rows.reduce((a, r) => r.day > a ? r.day : a, '');
+    const by = new Map();
+    for (const r of rows) {
+      const k = r.day + '_' + r.name;
+      const g = by.get(k) || {tt: 0, ig: 0};
+      g.tt += r.ttPosts; g.ig += r.igPosts; by.set(k, g);
+    }
+    const out = [];
+    for (const week of [...new Set(rows.map((r) => monday(r.day)))].sort()) {
+      const days = [0, 1, 2, 3, 4, 5, 6].map((i) => shift(week, i));
+      const names = [...new Set(rows.filter((r) => r.day >= shift(week, -7) && r.day <= days[6]).map((r) => r.name))];
+      for (const name of names) {
+        const cell = (f) => days.map((d) => { const g = by.get(d + '_' + name); return g ? g[f] : d > last ? '' : null; });
+        const tt = cell('tt'), ig = cell('ig');
+        const sum = (l) => l.reduce((a, v) => a + (Number(v) || 0), 0);
+        out.push({key: week + '_' + name, week, days, name, tt, ig, ttSum: sum(tt), igSum: sum(ig)});
+      }
+    }
+    return out;
+  }
+});
+
 dash.calc('dailyPerson', {
   title: '日別・メンバー別（投稿・DM・ブリッジ）',
   description: '報告日ごと・メンバーごとの動画投稿数・DM獲得数・ブリッジ数',
