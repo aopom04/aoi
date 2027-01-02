@@ -64,6 +64,7 @@ dash.calc('rows', {
     return {
       day, ...periodOf(day), name: r['名前'],
       posts: n('動画投稿数(TikTok)') + n('動画投稿数(Instagram)'),
+      ttPosts: n('動画投稿数(TikTok)'), igPosts: n('動画投稿数(Instagram)'),
       reach: n('リーチ数'),
       prof: n('プロフ表示回数(TikTok)') + n('プロフ表示回数(Instagram)'),
       dm: n('動画からのDM獲得数（TikTok）') + n('動画からのDM獲得数（Instagram）'),
@@ -104,7 +105,7 @@ dash.calc('members', {
   inputs: ['rows'],
   fn: (rows) => {
     const by = new Map();
-    const ks = ['posts', 'reach', 'prof', 'dm', 'sched', 'bridge', 'rapo', 'apo', 'contract'];
+    const ks = ['posts', 'ttPosts', 'igPosts', 'reach', 'prof', 'dm', 'sched', 'bridge', 'rapo', 'apo', 'contract'];
     for (const r of rows) {
       const key = r.month + '_' + r.name;
       const g = by.get(key) || Object.assign({key, month: r.month, name: r.name, dayset: new Set()}, Object.fromEntries(ks.map((k) => [k, 0])));

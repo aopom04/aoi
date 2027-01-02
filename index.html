@@ -398,7 +398,7 @@ body{margin:0;background:#F3F7FC;-webkit-text-size-adjust:100%}
       <div class="ap2-tw" id="members">
         <table class="ap2-table" data-source="members" data-row-key="key">
           <thead><tr>
-            <th data-field="name">名前</th><th data-field="days">入力日数</th><th data-field="posts">動画投稿</th><th data-field="reach">リーチ</th><th data-field="prof">プロフ表示</th><th data-field="dm">DM獲得</th><th data-field="sched">日程確定</th><th data-field="bridge">ブリッジ</th><th data-field="rapo">ラポ</th><th data-field="apo">アポ</th><th data-field="contract">契約</th><th data-field="schedRate">DM→日程</th>
+            <th data-field="name">名前</th><th data-field="days">入力日数</th><th data-field="ttPosts">TikTok 投稿</th><th data-field="igPosts">Instagram 投稿</th><th data-field="reach">リーチ</th><th data-field="prof">プロフ表示</th><th data-field="dm">DM獲得</th><th data-field="sched">日程確定</th><th data-field="bridge">ブリッジ</th><th data-field="rapo">ラポ</th><th data-field="apo">アポ</th><th data-field="contract">契約</th><th data-field="schedRate">DM→日程</th>
           </tr></thead>
           <tbody data-draw="members"></tbody>
         </table>
@@ -411,7 +411,7 @@ body{margin:0;background:#F3F7FC;-webkit-text-size-adjust:100%}
     <ul>
       <li>元データはフォーム回答（TKM APデータ分析の「回答」シート）。深夜0〜5時の送信は前日の報告として数えます。</li>
       <li>月の数字は、締め日の翌日から次の月に切り替わります。2026年12月は12/29締めなので、12/30からは1月分です。締め日の指定がない月は月末締めで数えます。</li>
-      <li>同じ日に2回送った人は、両方を足しています。DM獲得・動画投稿・プロフ表示はTikTokとInstagramの合計です。</li>
+      <li>同じ日に2回送った人は、両方を足しています。DM獲得・プロフ表示はTikTokとInstagramの合計です。動画投稿は、メンバー表ではTikTokとInstagramに分けています。グラフ・投稿ペース・DM獲得力（投稿10本あたり）では合計で、同じ動画を両方に出すと2本と数えます。</li>
       <li>目標の契約件数は、月2000万円 ÷ 契約1件70万円（切り上げ）。必要なDMは、売上シートの直近3か月（確定分）の「DM ÷ 契約」× 目標の契約件数（切り上げ）。今月のDMは日報の合計です。</li>
       <li>売上・契約は「TKM リアルタイム分析」の数字です。日報の契約数とは数え方が違うことがあり、売上シートのほうを正としています。毎朝自動で更新します（いまの数字の時点は、目標カードの下の「売上：」に出ています）。</li>
       <li>DM→日程は、日程確定数 ÷ DM獲得数。月をまたぐ案件があるので100%を超えることがあります。</li>

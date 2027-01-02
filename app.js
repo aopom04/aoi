@@ -481,11 +481,11 @@
   dash.draw('members', (tb) => {
     const s = dash.data('members');
     tb.replaceChildren();
-    if (s.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 12; td.textContent = 'メンバー表を読み込めませんでした'; return; }
+    if (s.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 13; td.textContent = 'メンバー表を読み込めませんでした'; return; }
     if (s.status !== 'ok') return;
     const {month} = curMonth();
     const rows = s.data.filter((r) => r.month === month).sort((a, b) => b.dm - a.dm || b.posts - a.posts);
-    const cols = ['name', 'days', 'posts', 'reach', 'prof', 'dm', 'sched', 'bridge', 'rapo', 'apo', 'contract', 'schedRate'];
+    const cols = ['name', 'days', 'ttPosts', 'igPosts', 'reach', 'prof', 'dm', 'sched', 'bridge', 'rapo', 'apo', 'contract', 'schedRate'];
     for (const r of rows) {
       const tr = tb.insertRow(); tr.dataset.key = r.key;
       for (const c of cols) {
